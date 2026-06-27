@@ -55,7 +55,9 @@ class PersonalAccessTokensController < ApplicationController
   end
 
   def admin_destroy
-    user = User.find(params[:user_id])
+    user = User.find_by(:id => params[:user_id])
+    return render_404 unless user
+
     token = user.personal_access_tokens.find_by(id: params[:id])
     token&.destroy
     flash[:notice] = l(:notice_successful_delete)

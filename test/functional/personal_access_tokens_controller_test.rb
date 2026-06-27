@@ -106,4 +106,13 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
     end
     assert_response :forbidden
   end
+
+  def test_admin_destroy_requires_login
+    pat, = PersonalAccessToken.generate!(User.find(2), :name => 'anon')
+    @request.session[:user_id] = nil
+    assert_no_difference 'PersonalAccessToken.count' do
+      delete :admin_destroy, :params => {:user_id => 2, :id => pat.id}
+    end
+    assert_response :redirect
+  end
 end
