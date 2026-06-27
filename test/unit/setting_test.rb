@@ -144,8 +144,6 @@ class SettingTest < ActiveSupport::TestCase
   end
 
   def test_personal_access_tokens_enabled_defaults_to_true
-    with_settings :personal_access_tokens_enabled => '1' do
-      assert Setting.personal_access_tokens_enabled?
-    end
+    assert Setting.personal_access_tokens_enabled?
   end
 end
