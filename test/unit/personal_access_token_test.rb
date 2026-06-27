@@ -35,7 +35,7 @@ class PersonalAccessTokenTest < ActiveSupport::TestCase
     pat, raw = PersonalAccessToken.generate!(@user, name: 'ci-deploy')
     assert_equal Digest::SHA256.hexdigest(raw), pat.token_hash
     assert_equal raw[-4, 4], pat.token_suffix
-    refute_equal raw, pat.token_hash
+    assert_not_equal raw, pat.token_hash
   end
 
   def test_name_must_be_unique_per_user
@@ -67,7 +67,7 @@ class PersonalAccessTokenTest < ActiveSupport::TestCase
 
   def test_expired_is_false_when_no_expiry
     pat, = PersonalAccessToken.generate!(@user, name: 't')
-    refute pat.expired?
+    assert_not pat.expired?
   end
 
   def test_expired_true_after_expiry_date
