@@ -1,0 +1,85 @@
+# frozen_string_literal: true
+
+# Redmine - project management software
+# Copyright (C) 2006-  Jean-Philippe Lang
+#
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU General Public License
+# as published by the Free Software Foundation; either version 2
+# of the License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
+require_relative '../test_helper'
+
+class PersonalAccessTokensControllerTest < Redmine::ControllerTest
+  def setup
+    @user = User.find(2)
+    @request.session[:user_id] = @user.id
+    # Sudo mode is already disabled globally in test/test_helper.rb via
+    # Redmine::SudoMode.disable! — no need to call it again here.
+    Setting.personal_access_tokens_enabled = '1'
+  end
+
+  def test_index_lists_only_current_user_tokens
+    mine, = PersonalAccessToken.generate!(@user, name: 'mine')
+    theirs, = PersonalAccessToken.generate!(User.find(3), name: 'theirs')
+    get :index
+    assert_response :success
+    assert_select 'a', :text => /mine/
+    assert_select 'a', :text => /theirs/, :count => 0
+  end
+
+  def test_new
+    get :new
+    assert_response :success
+    assert_select 'form'
+  end
+
+  def test_create_generates_token_and_reveals_plaintext_once
+    assert_difference 'PersonalAccessToken.count' do
+      post :create, :params => {:personal_access_token => {:name => 'deploy'}}
+    end
+    assert_response :success
+    # the full raw token (rmpat_ + 32 hex) is shown exactly once
+    assert_select 'pre', :text => /\Armpat_[0-9a-f]{32}\z/
+  end
+
+  def test_create_with_invalid_name_rerenders
+    PersonalAccessToken.generate!(@user, name: 'dup')
+    assert_no_difference 'PersonalAccessToken.count' do
+      post :create, :params => {:personal_access_token => {:name => 'dup'}}
+    end
+    assert_response :success
+    assert_select '#errorExplanation'
+  end
+
+  def test_destroy_revokes_own_token
+    pat, = PersonalAccessToken.generate!(@user, name: 'gone')
+    assert_difference 'PersonalAccessToken.count', -1 do
+      delete :destroy, :params => {:id => pat.id}
+    end
+    assert_redirected_to personal_access_tokens_path
+  end
+
+  def test_cannot_destroy_another_users_token
+    pat, = PersonalAccessToken.generate!(User.find(3), name: 'notyours')
+    assert_no_difference 'PersonalAccessToken.count' do
+      delete :destroy, :params => {:id => pat.id}
+    end
+    assert_response :not_found
+  end
+
+  def test_requires_login
+    @request.session[:user_id] = nil
+    get :index
+    assert_response :redirect
+  end
+end

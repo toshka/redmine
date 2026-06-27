@@ -316,6 +316,7 @@ en:
   field_tracker: Tracker
   field_subject: Subject
   field_due_date: Due date
+  field_expires_on: Expires on
   field_assigned_to: Assignee
   field_priority: Priority
   field_fixed_version: Target version
@@ -1031,6 +1032,11 @@ en:
   label_api_access_key: API access key
   label_missing_api_access_key: Missing an API access key
   label_api_access_key_created_on: "API access key created %{value} ago"
+  label_personal_access_token: Personal access token
+  label_personal_access_token_plural: Personal access tokens
+  label_personal_access_token_new: New personal access token
+  label_last_used: Last used
+  label_expired: Expired
   label_profile: Profile
   label_subtask: Subtask
   label_subtask_plural: Subtasks
@@ -1278,6 +1284,7 @@ en:
   text_users_bulk_destroy_confirm: 'To confirm, please enter "%{yes}" below.'
   text_workflow_edit: Select a role and a tracker to edit the workflow
   text_are_you_sure: Are you sure?
+  text_personal_access_token_shown_once: "Copy your new token now. For security, it will not be shown again."
   text_journal_changed: "%{label} changed from %{old} to %{new}"
   text_journal_changed_no_detail: "%{label} updated"
   text_journal_set_to: "%{label} set to %{value}"
