@@ -129,8 +129,8 @@ class ApplicationController < ActionController::Base
     end
     if user.nil? && Setting.rest_api_enabled? && accept_api_auth?
       if (key = api_key_from_request)
-        # Use API key
-        user = User.find_by_api_key(key)
+        # Use API key or personal access token
+        user = find_user_by_api_token(key)
       elsif access_token = Doorkeeper.authenticate(request)
         # Oauth
         if access_token.accessible?
@@ -149,7 +149,7 @@ class ApplicationController < ActionController::Base
             return
           end
 
-          user ||= User.find_by_api_key(username)
+          user ||= find_user_by_api_token(username)
         end
         if user && user.must_change_password?
           render_error :message => 'You must change your password', :status => 403
@@ -730,6 +730,17 @@ class ApplicationController < ActionController::Base
       params[:key].to_s
     elsif request.headers["X-Redmine-API-Key"].present?
       request.headers["X-Redmine-API-Key"].to_s
+    end
+  end
+
+  # Returns the user authenticated by an API key or personal access token.
+  # PAT (prefixed) keys are looked up as hashed tokens; any other value
+  # falls back to the legacy single API key.
+  def find_user_by_api_token(key)
+    if PersonalAccessToken.feature_enabled? && key.to_s.start_with?(PersonalAccessToken::PREFIX)
+      PersonalAccessToken.authenticate_and_touch(key)
+    else
+      User.find_by_api_key(key)
     end
   end
 
