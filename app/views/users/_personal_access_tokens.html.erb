@@ -1,0 +1,25 @@
+<% tokens = @user.personal_access_tokens.order(:name) %>
+<% if tokens.any? %>
+<table class="list">
+  <thead><tr>
+    <th><%= l(:field_name) %></th>
+    <th><%= l(:field_created_on) %></th>
+    <th><%= l(:label_last_used) %></th>
+    <th><%= l(:field_expires_on) %></th>
+    <th></th>
+  </tr></thead>
+  <tbody>
+  <% tokens.each do |token| %>
+    <tr>
+      <td><%= token.name %></td>
+      <td><%= format_time(token.created_at) %></td>
+      <td><%= token.last_used_on ? format_time(token.last_used_on) : l(:label_none) %></td>
+      <td><%= token.expired? ? content_tag(:span, l(:label_expired), :class => 'expired') : (token.expires_on ? format_date(token.expires_on) : l(:label_none)) %></td>
+      <td><%= link_to l(:button_delete), admin_destroy_personal_access_token_path(:user_id => @user.id, :id => token.id), :method => :delete, :data => {:confirm => l(:text_are_you_sure)}, :class => 'icon icon-del' %></td>
+    </tr>
+  <% end %>
+  </tbody>
+</table>
+<% else %>
+<p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>

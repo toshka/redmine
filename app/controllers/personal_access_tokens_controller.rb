@@ -20,7 +20,8 @@
 class PersonalAccessTokensController < ApplicationController
   self.main_menu = false
 
-  before_action :require_login
+  before_action :require_login, :except => :admin_destroy
+  before_action :require_admin, :only => :admin_destroy
   before_action :require_feature_enabled
   require_sudo_mode :index, :new, :create, :destroy
 
@@ -51,6 +52,14 @@ class PersonalAccessTokensController < ApplicationController
     token.destroy
     flash[:notice] = l(:notice_successful_delete)
     redirect_to personal_access_tokens_path
+  end
+
+  def admin_destroy
+    user = User.find(params[:user_id])
+    token = user.personal_access_tokens.find_by(id: params[:id])
+    token&.destroy
+    flash[:notice] = l(:notice_successful_delete)
+    redirect_to edit_user_path(user, :tab => 'personal_access_tokens')
   end
 
   private

@@ -98,6 +98,11 @@ module UsersHelper
     if Group.givable.any?
       tabs.insert 1, {:name => 'groups', :partial => 'users/groups', :label => :label_group_plural}
     end
+    if Setting.rest_api_enabled? && PersonalAccessToken.feature_enabled?
+      tabs << {:name => 'personal_access_tokens',
+               :partial => 'users/personal_access_tokens',
+               :label => :label_personal_access_token_plural}
+    end
     tabs
   end
 end

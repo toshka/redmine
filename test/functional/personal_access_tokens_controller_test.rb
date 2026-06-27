@@ -88,4 +88,22 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
     get :index
     assert_response :not_found
   end
+
+  def test_admin_can_revoke_any_users_token
+    pat, = PersonalAccessToken.generate!(User.find(2), name: 'revokeme')
+    @request.session[:user_id] = 1 # admin
+    assert_difference 'PersonalAccessToken.count', -1 do
+      delete :admin_destroy, :params => {:user_id => 2, :id => pat.id}
+    end
+    assert_redirected_to edit_user_path(2, :tab => 'personal_access_tokens')
+  end
+
+  def test_non_admin_cannot_use_admin_destroy
+    pat, = PersonalAccessToken.generate!(User.find(3), name: 'x')
+    @request.session[:user_id] = 2 # non-admin
+    assert_no_difference 'PersonalAccessToken.count' do
+      delete :admin_destroy, :params => {:user_id => 3, :id => pat.id}
+    end
+    assert_response :forbidden
+  end
 end
