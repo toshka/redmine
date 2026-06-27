@@ -743,6 +743,7 @@ class ApplicationController < ActionController::Base
       User.find_by_api_key(key)
     end
   end
+  private :find_user_by_api_token
 
   # Returns the API 'switch user' value if present
   def api_switch_user_from_request

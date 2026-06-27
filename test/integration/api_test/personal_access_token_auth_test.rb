@@ -36,12 +36,14 @@ class Redmine::ApiTest::PersonalAccessTokenAuthTest < Redmine::ApiTest::Base
   def test_auth_via_key_param
     get '/users/current.json', :params => {:key => @raw}
     assert_response :success
+    assert_equal @user.id, response.parsed_body['user']['id']
   end
 
   def test_auth_via_http_basic
     get '/users/current.json',
         :headers => {'Authorization' => ActionController::HttpAuthentication::Basic.encode_credentials(@raw, 'x')}
     assert_response :success
+    assert_equal @user.id, response.parsed_body['user']['id']
   end
 
   def test_expired_token_is_rejected
@@ -59,6 +61,7 @@ class Redmine::ApiTest::PersonalAccessTokenAuthTest < Redmine::ApiTest::Base
   def test_legacy_api_key_still_works
     get '/users/current.json', :headers => {'X-Redmine-API-Key' => @user.api_key}
     assert_response :success
+    assert_equal @user.id, response.parsed_body['user']['id']
   end
 
   def test_last_used_is_updated
