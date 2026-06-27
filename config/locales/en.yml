@@ -1035,6 +1035,7 @@ en:
   label_personal_access_token: Personal access token
   label_personal_access_token_plural: Personal access tokens
   label_personal_access_token_new: New personal access token
+  label_manage_personal_access_tokens: Manage personal access tokens
   label_last_used: Last used
   label_expired: Expired
   label_profile: Profile
