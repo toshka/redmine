@@ -89,6 +89,14 @@ module RedmineApp
     # for more options (same options as config.cache_store).
     config.redmine_search_cache_store = :memory_store
 
+    # Cache store used to track API/login rate limiting counters
+    # (see config/initializers/rack_attack.rb). When nil, Rails.cache is
+    # used. For accurate limits across multiple processes/hosts, use a
+    # shared, atomic store such as :mem_cache_store or :redis_cache_store.
+    # Accepts the same options as config.cache_store. A :null_store
+    # disables rate limiting (a warning is logged on boot).
+    config.redmine_rate_limit_cache_store = nil
+
     # Sets default plugin directory
     config.redmine_plugins_directory = 'plugins'
 

@@ -370,3 +370,25 @@ wiki_tablesort_enabled:
   default: 0
 reactions_enabled:
   default: 1
+rate_limiting_enabled:
+  default: 0
+rate_limit_api_ip_limit:
+  default: 0
+rate_limit_api_ip_period:
+  default: 3
+rate_limit_api_token_limit:
+  default: 0
+rate_limit_api_token_period:
+  default: 1
+rate_limit_api_endpoint_limit:
+  default: 0
+rate_limit_api_endpoint_period:
+  default: 1
+rate_limit_login_ip_limit:
+  default: 0
+rate_limit_login_ip_period:
+  default: 60
+rate_limit_login_user_limit:
+  default: 0
+rate_limit_login_user_period:
+  default: 60

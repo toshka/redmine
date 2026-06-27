@@ -506,6 +506,18 @@ en:
   setting_thumbnails_size: Thumbnails size (in pixels)
   setting_non_working_week_days: Non-working days
   setting_jsonp_enabled: Enable JSONP support
+  setting_rate_limiting_enabled: Enable rate limiting
+  label_rate_limiting: Rate limiting
+  label_rate_limiting_api: API rate limits
+  label_rate_limiting_login: Login brute-force protection
+  label_rate_limit_api_ip: Requests per IP address
+  label_rate_limit_api_token: Requests per API token
+  label_rate_limit_api_endpoint: Requests per endpoint
+  label_rate_limit_login_ip: Attempts per IP address
+  label_rate_limit_login_user: Attempts per username
+  label_rate_limit_requests_per: "max, per"
+  label_rate_limit_seconds: second(s)
+  text_rate_limiting_info: When enabled, requests exceeding the configured limits receive an HTTP 429 response. A limit of 0 disables that rule. For accurate limits across multiple processes, configure a shared cache store.
   setting_default_projects_tracker_ids: Default trackers for new projects
   setting_mail_handler_excluded_filenames: Exclude attachments by name
   setting_force_default_language_for_anonymous: Force default language for anonymous users

@@ -37,7 +37,9 @@ module SettingsHelper
         {:name => 'mail_handler', :partial => 'settings/mail_handler',
          :label => :label_incoming_emails},
         {:name => 'repositories', :partial => 'settings/repositories',
-         :label => :label_repository_plural}
+         :label => :label_repository_plural},
+        {:name => 'rate_limiting', :partial => 'settings/rate_limiting',
+         :label => :label_rate_limiting}
       ]
   end
 

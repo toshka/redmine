@@ -13,6 +13,14 @@
 #   # set up external systems like Sidekiq and Redis.
 #   config.active_job.queue_adapter = :inline
 #
+#   # Cache store for API/login rate limiting counters (see the Rate limiting
+#   # settings under Administration). Defaults to the application cache store
+#   # (config.cache_store / Rails.cache). Use a shared, atomic store such as
+#   # :mem_cache_store or :redis_cache_store for accurate limits across
+#   # multiple processes. Requires the matching gem (e.g. add `gem "redis"`
+#   # to Gemfile.local).
+#   config.redmine_rate_limit_cache_store = :redis_cache_store, { url: "redis://127.0.0.1:6379/1", namespace: "rate_limit" }
+#
 #   ...
 #
 

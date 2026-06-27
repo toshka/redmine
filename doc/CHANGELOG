@@ -4,6 +4,12 @@ Redmine - project management software
 Copyright (C) 2006-  Jean-Philippe Lang
 https://www.redmine.org/
 
+== unreleased
+
+=== [Security]
+
+* Feature #43881: Add rate limiting / brute-force protection for the REST API and login
+
 == 2026-03-16 v6.1.2
 
 === [Calendar]

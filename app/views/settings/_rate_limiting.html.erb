@@ -1,0 +1,52 @@
+<%= form_tag({:action => 'edit', :tab => 'rate_limiting'}) do %>
+
+<div class="box tabular settings">
+  <p><%= setting_check_box :rate_limiting_enabled %></p>
+  <em class="info"><%= l(:text_rate_limiting_info) %></em>
+</div>
+
+<fieldset class="box tabular settings">
+  <legend><%= l(:label_rate_limiting_api) %></legend>
+
+  <p>
+    <%= setting_text_field :rate_limit_api_ip_limit, :size => 6, :label => :label_rate_limit_api_ip %>
+    <%= l(:label_rate_limit_requests_per) %>
+    <%= setting_text_field :rate_limit_api_ip_period, :size => 6, :label => false %>
+    <%= l(:label_rate_limit_seconds) %>
+  </p>
+
+  <p>
+    <%= setting_text_field :rate_limit_api_token_limit, :size => 6, :label => :label_rate_limit_api_token %>
+    <%= l(:label_rate_limit_requests_per) %>
+    <%= setting_text_field :rate_limit_api_token_period, :size => 6, :label => false %>
+    <%= l(:label_rate_limit_seconds) %>
+  </p>
+
+  <p>
+    <%= setting_text_field :rate_limit_api_endpoint_limit, :size => 6, :label => :label_rate_limit_api_endpoint %>
+    <%= l(:label_rate_limit_requests_per) %>
+    <%= setting_text_field :rate_limit_api_endpoint_period, :size => 6, :label => false %>
+    <%= l(:label_rate_limit_seconds) %>
+  </p>
+</fieldset>
+
+<fieldset class="box tabular settings">
+  <legend><%= l(:label_rate_limiting_login) %></legend>
+
+  <p>
+    <%= setting_text_field :rate_limit_login_ip_limit, :size => 6, :label => :label_rate_limit_login_ip %>
+    <%= l(:label_rate_limit_requests_per) %>
+    <%= setting_text_field :rate_limit_login_ip_period, :size => 6, :label => false %>
+    <%= l(:label_rate_limit_seconds) %>
+  </p>
+
+  <p>
+    <%= setting_text_field :rate_limit_login_user_limit, :size => 6, :label => :label_rate_limit_login_user %>
+    <%= l(:label_rate_limit_requests_per) %>
+    <%= setting_text_field :rate_limit_login_user_period, :size => 6, :label => false %>
+    <%= l(:label_rate_limit_seconds) %>
+  </p>
+</fieldset>
+
+<%= submit_tag l(:button_save) %>
+<% end %>
