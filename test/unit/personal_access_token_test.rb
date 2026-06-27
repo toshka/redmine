@@ -55,6 +55,7 @@ class PersonalAccessTokenTest < ActiveSupport::TestCase
     pat = PersonalAccessToken.new(user: @user, name: 'past', token_hash: 'y' * 64,
                                   expires_on: Date.yesterday)
     assert_not pat.valid?
+    assert pat.errors[:expires_on].present?
   end
 
   def test_destroyed_with_user
