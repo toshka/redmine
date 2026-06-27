@@ -64,4 +64,65 @@ class PersonalAccessTokenTest < ActiveSupport::TestCase
       @user.destroy
     end
   end
+
+  def test_expired_is_false_when_no_expiry
+    pat, = PersonalAccessToken.generate!(@user, name: 't')
+    refute pat.expired?
+  end
+
+  def test_expired_true_after_expiry_date
+    pat, = PersonalAccessToken.generate!(@user, name: 't', expires_on: Date.tomorrow)
+    pat.update_column(:expires_on, Date.yesterday)
+    assert pat.expired?
+  end
+
+  def test_authenticate_returns_user_for_valid_token
+    _pat, raw = PersonalAccessToken.generate!(@user, name: 't')
+    assert_equal @user, PersonalAccessToken.authenticate(raw)
+  end
+
+  def test_authenticate_returns_nil_for_unknown_token
+    assert_nil PersonalAccessToken.authenticate('rmpat_deadbeef')
+    assert_nil PersonalAccessToken.authenticate('')
+    assert_nil PersonalAccessToken.authenticate(nil)
+  end
+
+  def test_authenticate_returns_nil_for_expired_token
+    pat, raw = PersonalAccessToken.generate!(@user, name: 't', expires_on: Date.tomorrow)
+    pat.update_column(:expires_on, Date.yesterday)
+    assert_nil PersonalAccessToken.authenticate(raw)
+  end
+
+  def test_authenticate_returns_nil_for_locked_user
+    _pat, raw = PersonalAccessToken.generate!(@user, name: 't')
+    @user.update_column(:status, User::STATUS_LOCKED)
+    assert_nil PersonalAccessToken.authenticate(raw)
+  end
+
+  def test_touch_last_used_sets_timestamp_when_nil
+    pat, = PersonalAccessToken.generate!(@user, name: 't')
+    assert_nil pat.last_used_on
+    pat.touch_last_used
+    assert_not_nil pat.reload.last_used_on
+  end
+
+  def test_touch_last_used_is_throttled
+    pat, = PersonalAccessToken.generate!(@user, name: 't')
+    pat.update_column(:last_used_on, Time.now)
+    recent = pat.reload.last_used_on
+    pat.touch_last_used
+    assert_equal recent.to_i, pat.reload.last_used_on.to_i
+  end
+
+  def test_touch_last_used_updates_when_stale
+    pat, = PersonalAccessToken.generate!(@user, name: 't')
+    pat.update_column(:last_used_on, 1.hour.ago)
+    pat.touch_last_used
+    assert pat.reload.last_used_on > 1.minute.ago
+  end
+
+  def test_masked
+    pat, raw = PersonalAccessToken.generate!(@user, name: 't')
+    assert_equal "rmpat_…#{raw[-4, 4]}", pat.masked
+  end
 end

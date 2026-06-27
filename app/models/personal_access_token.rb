@@ -46,6 +46,49 @@ class PersonalAccessToken < ApplicationRecord
     Digest::SHA256.hexdigest(raw.to_s)
   end
 
+  LAST_USED_THROTTLE = 10.minutes
+
+  def self.authenticate(raw)
+    return nil unless raw.to_s.start_with?(PREFIX)
+
+    pat = find_by(token_hash: hash_token(raw))
+    return nil unless pat
+    return nil if pat.expired?
+    return nil unless pat.user&.active?
+
+    pat.user
+  end
+
+  def self.authenticate_and_touch(raw)
+    return nil unless raw.to_s.start_with?(PREFIX)
+
+    pat = find_by(token_hash: hash_token(raw))
+    return nil unless pat
+    return nil if pat.expired?
+    return nil unless pat.user&.active?
+
+    pat.touch_last_used
+    pat.user
+  end
+
+  def self.feature_enabled?
+    Setting.personal_access_tokens_enabled?
+  end
+
+  def expired?
+    expires_on.present? && expires_on < User.current.today
+  end
+
+  def touch_last_used
+    if last_used_on.nil? || last_used_on < LAST_USED_THROTTLE.ago
+      update_column(:last_used_on, Time.now)
+    end
+  end
+
+  def masked
+    "#{PREFIX}…#{token_suffix}"
+  end
+
   private
 
   def expiry_not_in_the_past
