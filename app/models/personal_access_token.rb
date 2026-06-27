@@ -1,0 +1,56 @@
+# frozen_string_literal: true
+
+# Redmine - project management software
+# Copyright (C) 2006-  Jean-Philippe Lang
+#
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU General Public License
+# as published by the Free Software Foundation; either version 2
+# of the License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
+require 'digest'
+
+class PersonalAccessToken < ApplicationRecord
+  PREFIX = 'rmpat_'
+
+  belongs_to :user
+
+  validates :name, presence: true, uniqueness: {scope: :user_id, case_sensitive: true}
+  validates :token_hash, presence: true, uniqueness: {case_sensitive: true}
+  validate :expiry_not_in_the_past, on: :create
+
+  # Creates a token for +user+ and returns [record, raw_token].
+  # The raw token is never persisted; only its SHA256 digest is stored.
+  def self.generate!(user, name:, expires_on: nil)
+    raw = "#{PREFIX}#{Redmine::Utils.random_hex(16)}"
+    pat = create!(
+      user: user,
+      name: name,
+      expires_on: expires_on,
+      token_hash: hash_token(raw),
+      token_suffix: raw[-4, 4]
+    )
+    [pat, raw]
+  end
+
+  def self.hash_token(raw)
+    Digest::SHA256.hexdigest(raw.to_s)
+  end
+
+  private
+
+  def expiry_not_in_the_past
+    if expires_on.present? && expires_on < User.current.today
+      errors.add(:expires_on, :invalid)
+    end
+  end
+end

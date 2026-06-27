@@ -100,6 +100,7 @@ class User < Principal
   has_one :preference, :dependent => :destroy, :class_name => 'UserPreference'
   has_one :atom_token, lambda {where "#{table.name}.action='feeds'"}, :class_name => 'Token'
   has_one :api_token, lambda {where "#{table.name}.action='api'"}, :class_name => 'Token'
+  has_many :personal_access_tokens, :dependent => :destroy
   has_many :email_addresses, :dependent => :delete_all
   has_many :reactions, dependent: :delete_all
   belongs_to :auth_source
