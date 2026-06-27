@@ -33,8 +33,8 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
     theirs, = PersonalAccessToken.generate!(User.find(3), name: 'theirs')
     get :index
     assert_response :success
-    assert_select 'a', :text => /mine/
-    assert_select 'a', :text => /theirs/, :count => 0
+    assert_select 'table.list td', :text => /mine/
+    assert_select 'table.list td', :text => /theirs/, :count => 0
   end
 
   def test_new
@@ -81,5 +81,11 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
     @request.session[:user_id] = nil
     get :index
     assert_response :redirect
+  end
+
+  def test_feature_disabled_returns_404
+    Setting.personal_access_tokens_enabled = '0'
+    get :index
+    assert_response :not_found
   end
 end

@@ -17,7 +17,7 @@
   <tbody>
   <% @tokens.each do |token| %>
     <tr>
-      <td><a><%= token.name %></a></td>
+      <td><%= token.name %></td>
       <td><code><%= token.masked %></code></td>
       <td><%= format_time(token.created_at) %></td>
       <td><%= token.last_used_on ? format_time(token.last_used_on) : l(:label_none) %></td>
