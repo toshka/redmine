@@ -334,6 +334,7 @@ rest_api_enabled:
   default: 0
   security_notifications: 1
 personal_access_token_max_lifetime_days:
+  format: int
   default: 365
 jsonp_enabled:
   default: 0
