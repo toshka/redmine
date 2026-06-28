@@ -30,7 +30,7 @@ author themselves recommends shipping first. All other sub-proposals are out of 
 - Provide **self-service** management in "My account".
 - Provide **per-user admin oversight** with revoke.
 - Keep the **legacy single API key fully working** alongside PATs (no migration).
-- Gate the feature behind a single admin **on/off setting** (default on).
+- Gate PATs on the **same condition as the legacy API key** (`rest_api_enabled`) — no separate setting.
 
 ## 3. Decisions (locked)
 
@@ -39,11 +39,11 @@ author themselves recommends shipping first. All other sub-proposals are out of 
 | 1 | Scope | PAT core only |
 | 2 | Data model | New dedicated `PersonalAccessToken` model + table |
 | 3 | Expiration | Optional, **no admin cap** (`expires_on` nullable; null = never) |
-| 4 | Who can create | Any non-anonymous user; global admin toggle to enable/disable |
+| 4 | Who can create | Any non-anonymous user, whenever `rest_api_enabled` is on |
 | 5 | Legacy api key | Coexist, both work, **no migration** |
 | 6 | Token format | Prefixed (`rmpat_`) + same transports; hashed lookup routed by prefix |
 | 7 | Last-used | Throttled timestamp (update only if older than 10 min) |
-| 8 | Feature toggle default | `true` (enabled by default) |
+| 8 | Feature gating | Same condition as the legacy API key: `rest_api_enabled` only (no separate setting) |
 | 9 | Admin view | **Per-user** list + revoke on the admin user-edit page; global cross-user list **deferred** |
 | 10 | Management UI | Login + **sudo mode** required |
 
@@ -93,11 +93,8 @@ route through one new private helper:
 
 ```ruby
 def find_user_by_api_token(key)
-  if PersonalAccessToken.feature_enabled? && key.to_s.start_with?(PersonalAccessToken::PREFIX)
-    if (user = PersonalAccessToken.authenticate_and_touch(key))
-      return user
-    end
-    nil
+  if key.to_s.start_with?(PersonalAccessToken::PREFIX)
+    PersonalAccessToken.authenticate_and_touch(key)
   else
     User.find_by_api_key(key)   # legacy, unchanged
   end
@@ -105,24 +102,19 @@ end
 ```
 
 - `authenticate_and_touch` wraps `authenticate` + `touch_last_used`.
-- Still gated by the existing `Setting.rest_api_enabled?` and `accept_api_auth?` checks
-  that wrap this whole block. Doorkeeper/OAuth and `X-Redmine-Switch-User` are untouched.
-- When the feature toggle is **off**, a `rmpat_`-prefixed key falls through to the legacy
-  lookup, which will not find it → auth fails (kill-switch behaviour).
+- Gated by the existing `Setting.rest_api_enabled?` and `accept_api_auth?` checks that wrap
+  this whole block — exactly like the legacy key. Doorkeeper/OAuth and
+  `X-Redmine-Switch-User` are untouched.
+- When `rest_api_enabled` is **off**, the whole API-auth block is skipped, so a
+  `rmpat_`-prefixed key never authenticates (same as the legacy key → request is anonymous,
+  protected endpoints return 403).
 
 ## 6. Configuration
 
-One new setting in `config/settings.yml`:
-
-```yaml
-personal_access_tokens_enabled:
-  default: 1
-```
-
-- Accessed via `Setting.personal_access_tokens_enabled?`.
-- When **off**: management UI is hidden, and PAT authentication is rejected (§5).
-- Independent of `rest_api_enabled` (PAT auth additionally requires REST API enabled, as
-  today). Legacy api key behaviour is unaffected by this toggle.
+**No new setting.** PATs are gated on the existing `Setting.rest_api_enabled?` — the *same
+condition* as the legacy API key. When REST API is enabled, PAT management UI and PAT
+authentication are available; when disabled, both are hidden/rejected. There is no separate
+`personal_access_tokens_enabled` toggle.
 
 ## 7. Last-used tracking (throttled)
 
@@ -143,8 +135,8 @@ per-request cost to at most one indexed write every 10 minutes per token.
 
 New `PersonalAccessTokensController` with routes nested under the existing `/my/`
 namespace. `before_action :require_login` and `require_sudo_mode` on all actions
-(consistent with `MyController#reset_api_key`). Hidden entirely when the feature toggle is
-off.
+(consistent with `MyController#reset_api_key`), plus a guard that 404s when
+`rest_api_enabled` is off. Hidden entirely when REST API is disabled.
 
 - **index** — table of the current user's tokens: name, masked value (`rmpat_…a1b2`),
   created, last used, expires (or "Never"), status (Active / Expired). Surfaced in the
@@ -188,7 +180,7 @@ Per the issue's incremental plan, the following are explicitly **not** in this e
 - High-entropy (128-bit) random tokens; SHA256 (fast hash) is appropriate because the
   input is not a low-entropy password.
 - Management gated by sudo mode.
-- Feature toggle acts as an instance-wide kill switch for PAT auth.
+- `rest_api_enabled` gates PAT auth and UI, identical to the legacy API key.
 - Prefix enables external secret-scanning tooling to detect leaked tokens.
 
 ## 11. Testing plan
@@ -209,13 +201,13 @@ Per the issue's incremental plan, the following are explicitly **not** in this e
 - destroy revokes; subsequent auth with that token fails.
 - A user cannot destroy another user's token (404/forbidden).
 - All actions require login and sudo mode.
-- Routes/UI absent when `personal_access_tokens_enabled` is off.
+- Routes/UI 404/absent when `rest_api_enabled` is off.
 
 **Integration — `test/integration/api_test/personal_access_token_auth_test.rb`**
 - Authenticate via `X-Redmine-API-Key` header, `?key=` param, and HTTP Basic (token as
   username) for a representative protected endpoint.
 - Expired token rejected (401).
-- Feature toggle off → PAT rejected; legacy api key still works in the same run.
+- REST API disabled → PAT rejected (403), identical to the legacy key; legacy key works when REST API is enabled in the same run.
 - Unknown / malformed `rmpat_` token rejected.
 - `last_used_on` updated after a successful authenticated request.
 
