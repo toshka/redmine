@@ -40,7 +40,8 @@ class PersonalAccessTokenTest < ActiveSupport::TestCase
 
   def test_name_must_be_unique_per_user
     PersonalAccessToken.generate!(@user, name: 'dup', expires_on: User.current.today + 30)
-    pat = PersonalAccessToken.new(user: @user, name: 'dup', token_hash: 'x' * 64)
+    pat = PersonalAccessToken.new(user: @user, name: 'dup', token_hash: 'x' * 64,
+                                  expires_on: User.current.today + 30)
     assert_not pat.valid?
     assert pat.errors[:name].present?
   end
@@ -65,7 +66,7 @@ class PersonalAccessTokenTest < ActiveSupport::TestCase
     end
   end
 
-  def test_expired_is_false_when_no_expiry
+  def test_expired_is_false_when_expiry_in_future
     pat, = PersonalAccessToken.generate!(@user, name: 't', expires_on: User.current.today + 30)
     assert_not pat.expired?
   end
