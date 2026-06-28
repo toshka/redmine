@@ -163,6 +163,7 @@ class PersonalAccessTokenTest < ActiveSupport::TestCase
                                     expires_on: User.current.today + 366)
       assert_not pat.valid?
       assert pat.errors[:expires_on].present?
+      assert_includes pat.errors[:expires_on], 'cannot be more than 365 days in the future'
     end
   end
 
