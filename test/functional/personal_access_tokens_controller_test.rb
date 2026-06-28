@@ -29,8 +29,8 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
   end
 
   def test_index_lists_only_current_user_tokens
-    mine, = PersonalAccessToken.generate!(@user, name: 'mine')
-    theirs, = PersonalAccessToken.generate!(User.find(3), name: 'theirs')
+    mine, = PersonalAccessToken.generate!(@user, name: 'mine', expires_on: User.current.today + 30)
+    theirs, = PersonalAccessToken.generate!(User.find(3), name: 'theirs', expires_on: User.current.today + 30)
     get :index
     assert_response :success
     assert_select 'table.list td', :text => /mine/
@@ -45,7 +45,7 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
 
   def test_create_generates_token_and_reveals_plaintext_once
     assert_difference 'PersonalAccessToken.count' do
-      post :create, :params => {:personal_access_token => {:name => 'deploy'}}
+      post :create, :params => {:personal_access_token => {:name => 'deploy', :expires_on => (User.current.today + 30).to_s}}
     end
     assert_response :success
     # the full raw token (rmpat_ + 32 hex) is shown exactly once
@@ -53,16 +53,16 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
   end
 
   def test_create_with_invalid_name_rerenders
-    PersonalAccessToken.generate!(@user, name: 'dup')
+    PersonalAccessToken.generate!(@user, name: 'dup', expires_on: User.current.today + 30)
     assert_no_difference 'PersonalAccessToken.count' do
-      post :create, :params => {:personal_access_token => {:name => 'dup'}}
+      post :create, :params => {:personal_access_token => {:name => 'dup', :expires_on => (User.current.today + 30).to_s}}
     end
     assert_response :success
     assert_select '#errorExplanation'
   end
 
   def test_destroy_revokes_own_token
-    pat, = PersonalAccessToken.generate!(@user, name: 'gone')
+    pat, = PersonalAccessToken.generate!(@user, name: 'gone', expires_on: User.current.today + 30)
     assert_difference 'PersonalAccessToken.count', -1 do
       delete :destroy, :params => {:id => pat.id}
     end
@@ -70,7 +70,7 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
   end
 
   def test_cannot_destroy_another_users_token
-    pat, = PersonalAccessToken.generate!(User.find(3), name: 'notyours')
+    pat, = PersonalAccessToken.generate!(User.find(3), name: 'notyours', expires_on: User.current.today + 30)
     assert_no_difference 'PersonalAccessToken.count' do
       delete :destroy, :params => {:id => pat.id}
     end
@@ -90,7 +90,7 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
   end
 
   def test_admin_can_revoke_any_users_token
-    pat, = PersonalAccessToken.generate!(User.find(2), name: 'revokeme')
+    pat, = PersonalAccessToken.generate!(User.find(2), name: 'revokeme', expires_on: User.current.today + 30)
     @request.session[:user_id] = 1 # admin
     assert_difference 'PersonalAccessToken.count', -1 do
       delete :admin_destroy, :params => {:user_id => 2, :id => pat.id}
@@ -99,7 +99,7 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
   end
 
   def test_non_admin_cannot_use_admin_destroy
-    pat, = PersonalAccessToken.generate!(User.find(3), name: 'x')
+    pat, = PersonalAccessToken.generate!(User.find(3), name: 'x', expires_on: User.current.today + 30)
     @request.session[:user_id] = 2 # non-admin
     assert_no_difference 'PersonalAccessToken.count' do
       delete :admin_destroy, :params => {:user_id => 3, :id => pat.id}
@@ -108,7 +108,7 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
   end
 
   def test_admin_destroy_requires_login
-    pat, = PersonalAccessToken.generate!(User.find(2), :name => 'anon')
+    pat, = PersonalAccessToken.generate!(User.find(2), name: 'anon', expires_on: User.current.today + 30)
     @request.session[:user_id] = nil
     assert_no_difference 'PersonalAccessToken.count' do
       delete :admin_destroy, :params => {:user_id => 2, :id => pat.id}

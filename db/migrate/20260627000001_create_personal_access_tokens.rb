@@ -24,7 +24,7 @@ class CreatePersonalAccessTokens < ActiveRecord::Migration[7.2]
       t.string :name, null: false
       t.string :token_hash, null: false
       t.string :token_suffix
-      t.date :expires_on
+      t.date :expires_on, null: false
       t.datetime :last_used_on
       t.timestamps
     end

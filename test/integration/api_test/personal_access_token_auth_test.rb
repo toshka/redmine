@@ -22,7 +22,7 @@ require_relative '../../test_helper'
 class Redmine::ApiTest::PersonalAccessTokenAuthTest < Redmine::ApiTest::Base
   def setup
     @user = User.find(2)
-    @pat, @raw = PersonalAccessToken.generate!(@user, name: 'ci')
+    @pat, @raw = PersonalAccessToken.generate!(@user, name: 'ci', expires_on: User.current.today + 30)
     Setting.rest_api_enabled = '1'
   end
 

@@ -26,11 +26,12 @@ class PersonalAccessToken < ApplicationRecord
 
   validates :name, presence: true, uniqueness: {scope: :user_id, case_sensitive: true}
   validates :token_hash, presence: true, uniqueness: {case_sensitive: true}
-  validate :expiry_not_in_the_past, on: :create
+  validates :expires_on, presence: true
+  validate :expiry_within_allowed_range, on: :create
 
   # Creates a token for +user+ and returns [record, raw_token].
   # The raw token is never persisted; only its SHA256 digest is stored.
-  def self.generate!(user, name:, expires_on: nil)
+  def self.generate!(user, name:, expires_on:)
     raw = "#{PREFIX}#{Redmine::Utils.random_hex(16)}"
     pat = create!(
       user: user,
@@ -91,9 +92,17 @@ class PersonalAccessToken < ApplicationRecord
 
   private
 
-  def expiry_not_in_the_past
-    if expires_on.present? && expires_on < User.current.today
+  def expiry_within_allowed_range
+    return if expires_on.blank? # presence validation handles the blank case
+
+    today = User.current.today
+    if expires_on < today
       errors.add(:expires_on, :invalid)
+    else
+      max = self.class.max_lifetime_days
+      if max > 0 && expires_on > today + max
+        errors.add(:expires_on, :pat_expiry_too_far, count: max)
+      end
     end
   end
 end
