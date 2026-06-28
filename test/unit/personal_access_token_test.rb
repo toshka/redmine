@@ -125,4 +125,16 @@ class PersonalAccessTokenTest < ActiveSupport::TestCase
     pat, raw = PersonalAccessToken.generate!(@user, name: 't')
     assert_equal "rmpat_…#{raw[-4, 4]}", pat.masked
   end
+
+  def test_max_lifetime_days_returns_integer
+    with_settings :personal_access_token_max_lifetime_days => '90' do
+      assert_equal 90, PersonalAccessToken.max_lifetime_days
+    end
+  end
+
+  def test_max_lifetime_days_zero_means_no_cap
+    with_settings :personal_access_token_max_lifetime_days => '0' do
+      assert_equal 0, PersonalAccessToken.max_lifetime_days
+    end
+  end
 end

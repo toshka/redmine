@@ -142,4 +142,8 @@ class SettingTest < ActiveSupport::TestCase
   def test_default_wiki_tablesort_enabled_for_new_installations_is_disabled
     assert_equal "0", Setting.wiki_tablesort_enabled
   end
+
+  def test_personal_access_token_max_lifetime_days_defaults_to_365
+    assert_equal '365', Setting.personal_access_token_max_lifetime_days
+  end
 end

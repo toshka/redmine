@@ -46,6 +46,10 @@ class PersonalAccessToken < ApplicationRecord
     Digest::SHA256.hexdigest(raw.to_s)
   end
 
+  def self.max_lifetime_days
+    Setting.personal_access_token_max_lifetime_days.to_i
+  end
+
   LAST_USED_THROTTLE = 10.minutes
 
   def self.authenticate(raw)
