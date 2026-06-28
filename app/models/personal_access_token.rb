@@ -71,10 +71,6 @@ class PersonalAccessToken < ApplicationRecord
     pat.user
   end
 
-  def self.feature_enabled?
-    Setting.personal_access_tokens_enabled?
-  end
-
   def expired?
     expires_on.present? && expires_on < User.current.today
   end

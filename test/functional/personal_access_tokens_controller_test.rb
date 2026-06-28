@@ -25,7 +25,7 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
     @request.session[:user_id] = @user.id
     # Sudo mode is already disabled globally in test/test_helper.rb via
     # Redmine::SudoMode.disable! — no need to call it again here.
-    Setting.personal_access_tokens_enabled = '1'
+    Setting.rest_api_enabled = '1'
   end
 
   def test_index_lists_only_current_user_tokens
@@ -83,8 +83,8 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
     assert_response :redirect
   end
 
-  def test_feature_disabled_returns_404
-    Setting.personal_access_tokens_enabled = '0'
+  def test_rest_api_disabled_returns_404
+    Setting.rest_api_enabled = '0'
     get :index
     assert_response :not_found
   end

@@ -22,7 +22,7 @@ class PersonalAccessTokensController < ApplicationController
 
   before_action :require_login, :except => :admin_destroy
   before_action :require_admin, :only => :admin_destroy
-  before_action :require_feature_enabled
+  before_action :require_rest_api_enabled
   require_sudo_mode :index, :new, :create, :destroy
 
   helper :users
@@ -66,7 +66,7 @@ class PersonalAccessTokensController < ApplicationController
 
   private
 
-  def require_feature_enabled
-    render_404 unless PersonalAccessToken.feature_enabled?
+  def require_rest_api_enabled
+    render_404 unless Setting.rest_api_enabled?
   end
 end

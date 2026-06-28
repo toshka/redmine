@@ -1230,7 +1230,7 @@ class UsersControllerTest < Redmine::ControllerTest
 
   def test_edit_shows_user_personal_access_tokens_tab
     PersonalAccessToken.generate!(User.find(2), name: 'admin-view')
-    with_settings :rest_api_enabled => '1', :personal_access_tokens_enabled => '1' do
+    with_settings :rest_api_enabled => '1' do
       @request.session[:user_id] = 1
       get :edit, :params => {:id => 2}
       assert_response :success

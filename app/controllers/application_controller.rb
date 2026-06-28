@@ -737,7 +737,7 @@ class ApplicationController < ActionController::Base
   # PAT (prefixed) keys are looked up as hashed tokens; any other value
   # falls back to the legacy single API key.
   def find_user_by_api_token(key)
-    if PersonalAccessToken.feature_enabled? && key.to_s.start_with?(PersonalAccessToken::PREFIX)
+    if key.to_s.start_with?(PersonalAccessToken::PREFIX)
       PersonalAccessToken.authenticate_and_touch(key)
     else
       User.find_by_api_key(key)

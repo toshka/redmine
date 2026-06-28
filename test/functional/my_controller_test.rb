@@ -834,7 +834,7 @@ class MyControllerTest < Redmine::ControllerTest
   end
 
   def test_account_shows_personal_access_tokens_link_when_enabled
-    with_settings :rest_api_enabled => '1', :personal_access_tokens_enabled => '1' do
+    with_settings :rest_api_enabled => '1' do
       @request.session[:user_id] = 2
       get :account
       assert_response :success

@@ -24,7 +24,6 @@ class Redmine::ApiTest::PersonalAccessTokenAuthTest < Redmine::ApiTest::Base
     @user = User.find(2)
     @pat, @raw = PersonalAccessToken.generate!(@user, name: 'ci')
     Setting.rest_api_enabled = '1'
-    Setting.personal_access_tokens_enabled = '1'
   end
 
   def test_auth_via_header
@@ -52,10 +51,10 @@ class Redmine::ApiTest::PersonalAccessTokenAuthTest < Redmine::ApiTest::Base
     assert_response :unauthorized
   end
 
-  def test_rejected_when_feature_disabled
-    Setting.personal_access_tokens_enabled = '0'
+  def test_rejected_when_rest_api_disabled
+    Setting.rest_api_enabled = '0'
     get '/users/current.json', :headers => {'X-Redmine-API-Key' => @raw}
-    assert_response :unauthorized
+    assert_response :forbidden
   end
 
   def test_legacy_api_key_still_works
