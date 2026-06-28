@@ -4,7 +4,15 @@
   <%= error_messages_for @token %>
   <div class="box tabular">
     <p><%= f.text_field :name, :required => true, :size => 40 %></p>
-    <p><%= f.date_field :expires_on %></p>
+    <p>
+      <%= f.date_field :expires_on,
+            :required => true,
+            :min => User.current.today,
+            :max => (PersonalAccessToken.max_lifetime_days > 0 ? User.current.today + PersonalAccessToken.max_lifetime_days : nil) %>
+      <% if PersonalAccessToken.max_lifetime_days > 0 %>
+        <em class="info"><%= l(:label_personal_access_token_max_expiry, :date => format_date(User.current.today + PersonalAccessToken.max_lifetime_days)) %></em>
+      <% end %>
+    </p>
   </div>
   <%= submit_tag l(:button_create) %>
 <% end %>

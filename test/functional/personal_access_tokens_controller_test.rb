@@ -115,4 +115,31 @@ class PersonalAccessTokensControllerTest < Redmine::ControllerTest
     end
     assert_response :redirect
   end
+
+  def test_create_with_blank_expiry_rerenders
+    assert_no_difference 'PersonalAccessToken.count' do
+      post :create, :params => {:personal_access_token => {:name => 'noexp', :expires_on => ''}}
+    end
+    assert_response :success
+    assert_select '#errorExplanation'
+  end
+
+  def test_create_beyond_cap_rerenders
+    with_settings :personal_access_token_max_lifetime_days => '365' do
+      assert_no_difference 'PersonalAccessToken.count' do
+        post :create, :params => {:personal_access_token =>
+          {:name => 'far', :expires_on => (User.current.today + 366).to_s}}
+      end
+      assert_response :success
+      assert_select '#errorExplanation'
+    end
+  end
+
+  def test_new_form_shows_max_expiry_hint
+    with_settings :personal_access_token_max_lifetime_days => '365' do
+      get :new
+      assert_response :success
+      assert_select 'em.info'
+    end
+  end
 end
